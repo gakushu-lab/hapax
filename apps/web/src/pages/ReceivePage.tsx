@@ -1,16 +1,7 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { DownloadInfo } from "@hapax/shared/api";
 import { Progress } from "../components/Progress";
-import { Button } from "../components/dads/Button";
-import { ErrorText } from "../components/dads/ErrorText";
-import { Input } from "../components/dads/Input";
-import { Label } from "../components/dads/Label";
-import { Link } from "../components/dads/Link";
-import { NotificationBanner, NotificationBannerBody } from "../components/dads/NotificationBanner";
-import {
-	ProgressIndicator,
-	ProgressIndicatorSpinner,
-} from "../components/dads/ProgressIndicator";
+import { Button, FormControlLabel, Heading, InputText, Link, NotificationBanner, ProgressIndicator } from "lav-react";
 import { ApiRequestError, consumeDownload, getDownload } from "../lib/api";
 import {
 	decryptMeta,
@@ -46,14 +37,12 @@ function saveBlob(blob: Blob, name: string) {
 function Unavailable({ title, message }: { title: string; message: string }) {
 	return (
 		<>
-			<h1 className="mb-6 text-std-28B-150">ファイルを受け取る</h1>
-			<NotificationBanner bannerStyle="standard" type="error" title={title}>
-				<NotificationBannerBody>
-					<p>{message}</p>
-					<p>
-						<Link href="/">自分でファイルを送る場合はこちら</Link>
-					</p>
-				</NotificationBannerBody>
+			<Heading headingLevel={1} size={28}>ファイルを受け取る</Heading>
+			<NotificationBanner closeButton={false} variant="error" heading={title}>
+				<p>{message}</p>
+				<p>
+					<Link href="/">自分でファイルを送る場合はこちら</Link>
+				</p>
 			</NotificationBanner>
 		</>
 	);
@@ -67,7 +56,6 @@ async function open(secret: Uint8Array<ArrayBuffer>, info: DownloadInfo): Promis
 }
 
 export function ReceivePage({ id }: { id: string }) {
-	const passwordId = useId();
 	const [fragment] = useState(() => parseFragment(window.location.hash));
 	const [phase, setPhase] = useState<Phase>(
 		fragment ? { kind: "loading" } : { kind: "invalid_link" },
@@ -127,12 +115,7 @@ export function ReceivePage({ id }: { id: string }) {
 
 	switch (phase.kind) {
 		case "loading":
-			return (
-				<ProgressIndicator type="stacked" aria-label="読み込み中">
-					<ProgressIndicatorSpinner size="lg" />
-					<span>読み込み中</span>
-				</ProgressIndicator>
-			);
+			return <ProgressIndicator label="読み込み中" />;
 		case "invalid_link":
 			return (
 				<Unavailable
@@ -159,27 +142,17 @@ export function ReceivePage({ id }: { id: string }) {
 		case "password":
 			return (
 				<>
-					<h1 className="mb-6 text-std-28B-150">ファイルを受け取る</h1>
-					<form
-						onSubmit={(e) => submitPassword(e, phase.info)}
-						className="grid gap-6"
-						noValidate
-					>
-						<div className="grid gap-2">
-							<Label htmlFor={passwordId}>パスワード</Label>
-							<Input
-								id={passwordId}
+					<Heading headingLevel={1} size={28}>ファイルを受け取る</Heading>
+					<form onSubmit={(e) => submitPassword(e, phase.info)} noValidate>
+						<FormControlLabel label="パスワード" error={phase.error}>
+							<InputText
 								type="password"
 								autoComplete="off"
-								aria-describedby={phase.error ? `${passwordId}-error` : undefined}
-								isError={phase.error !== ""}
 								value={password}
 								onChange={(e) => setPassword(e.target.value)}
-								className="w-full"
 							/>
-							{phase.error && <ErrorText id={`${passwordId}-error`}>{phase.error}</ErrorText>}
-						</div>
-						<Button size="lg" variant="solid-fill" type="submit" aria-disabled={phase.checking}>
+						</FormControlLabel>
+						<Button size="lg" variant="solid-fill" type="submit" disabled={phase.checking}>
 							{phase.checking ? "確認しています" : "開く"}
 						</Button>
 					</form>
@@ -190,17 +163,17 @@ export function ReceivePage({ id }: { id: string }) {
 	const meta = phase.meta;
 	return (
 		<>
-			<h1 className="mb-6 text-std-28B-150">ファイルを受け取る</h1>
-			<dl className="mb-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-				<dt className="text-std-16B-170">ファイル名</dt>
-				<dd className="break-all">{meta.name}</dd>
-				<dt className="text-std-16B-170">サイズ</dt>
+			<Heading headingLevel={1} size={28}>ファイルを受け取る</Heading>
+			<dl>
+				<dt>ファイル名</dt>
+				<dd>{meta.name}</dd>
+				<dt>サイズ</dt>
 				<dd>{formatBytes(meta.size)}</dd>
 				{phase.kind === "ready" && (
 					<>
-						<dt className="text-std-16B-170">残りの回数</dt>
+						<dt>残りの回数</dt>
 						<dd>{phase.info.remaining}回</dd>
-						<dt className="text-std-16B-170">削除される日時</dt>
+						<dt>削除される日時</dt>
 						<dd>{formatDateTime(phase.info.expiresAt)}</dd>
 					</>
 				)}
@@ -218,10 +191,8 @@ export function ReceivePage({ id }: { id: string }) {
 			)}
 			{phase.kind === "downloading" && <Progress label="受信して復号しています" ratio={phase.ratio} />}
 			{phase.kind === "done" && (
-				<NotificationBanner bannerStyle="standard" type="success" title="ダウンロードしました">
-					<NotificationBannerBody>
-						保存先のフォルダを確認してください。
-					</NotificationBannerBody>
+				<NotificationBanner closeButton={false} variant="success" heading="ダウンロードしました">
+					保存先のフォルダを確認してください。
 				</NotificationBanner>
 			)}
 		</>

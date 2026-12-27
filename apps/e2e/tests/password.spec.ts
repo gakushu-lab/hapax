@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("パスワード付きのファイルは正しいパスワードでだけ開ける", async ({ page, browser }) => {
 	await page.goto("/");
-	await page.getByLabel("ファイル").setInputFiles({
+	const chooser = page.waitForEvent("filechooser");
+	await page.getByRole("button", { name: /ファイルを選択/ }).click();
+	await (await chooser).setFiles({
 		name: "secret.txt",
 		mimeType: "text/plain",
 		buffer: Buffer.from("password protected"),

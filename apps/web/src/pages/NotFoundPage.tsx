@@ -1,9 +1,9 @@
-import { Link } from "../components/dads/Link";
+import { Heading, Link } from "lav-react";
 
 export function NotFoundPage() {
 	return (
 		<>
-			<h1 className="mb-6 text-std-28B-150">ページが見つかりません</h1>
+			<Heading headingLevel={1} size={28}>ページが見つかりません</Heading>
 			<p>
 				<Link href="/">ファイルを送る画面へ移動する</Link>
 			</p>

@@ -1,6 +1,6 @@
 import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { Button } from "./dads/Button";
+import { Button } from "lav-react";
 import { applyMode, loadMode, nextMode, onSystemChange, saveMode, type ThemeMode } from "../lib/theme";
 
 const labels: Record<ThemeMode, string> = {
@@ -35,9 +35,8 @@ export function ThemeToggle() {
 			type="button"
 			onClick={toggle}
 			aria-label={`表示モード: ${labels[mode]}。押すと${labels[nextMode(mode)]}に切り替える`}
-			className="inline-flex items-center gap-2"
 		>
-			<Icon size={18} weight="regular" aria-hidden />
+			<Icon className="dads-button__icon" size={18} weight="regular" aria-hidden />
 			{labels[mode]}
 		</Button>
 	);
