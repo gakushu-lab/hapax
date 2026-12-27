@@ -2,7 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function send(page: Page, content: string, downloads = "1回") {
 	await page.goto("/");
-	await page.getByLabel("ファイル").setInputFiles({
+	const chooser = page.waitForEvent("filechooser");
+	await page.getByRole("button", { name: /ファイルを選択/ }).click();
+	await (await chooser).setFiles({
 		name: "memo.txt",
 		mimeType: "text/plain",
 		buffer: Buffer.from(content),
@@ -37,6 +39,9 @@ test("fragment が欠けた URL はエラーになる", async ({ page }) => {
 	const url = await send(page, "abc");
 	await page.goto(url.split("#")[0]);
 	await expect(page.getByText("URL が正しくありません")).toBeVisible();
+	await expect(page.getByRole("button", { name: "閉じる" })).toHaveCount(0);
+	await page.getByRole("link", { name: "自分でファイルを送る場合はこちら" }).click();
+	await expect(page.getByRole("heading", { name: "ファイルを送る" })).toBeVisible();
 });
 
 test("ファイル未選択では送信できない", async ({ page }) => {

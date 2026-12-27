@@ -1,22 +1,9 @@
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { useCallback, useId, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { MAX_SIZE } from "@hapax/shared/api";
 import { Progress } from "../components/Progress";
 import { Turnstile } from "../components/Turnstile";
-import {
-	Button,
-	buttonBaseStyle,
-	buttonSizeStyle,
-	buttonVariantStyle,
-} from "../components/dads/Button";
-import { ErrorText } from "../components/dads/ErrorText";
-import { Input } from "../components/dads/Input";
-import { Label } from "../components/dads/Label";
-import { Link } from "../components/dads/Link";
-import { NotificationBanner, NotificationBannerBody } from "../components/dads/NotificationBanner";
-import { RequirementBadge } from "../components/dads/RequirementBadge";
-import { Select } from "../components/dads/Select";
-import { SupportText } from "../components/dads/SupportText";
+import { Button, FileUpload, FormControlLabel, Heading, InputText, Link, NotificationBanner, Select } from "lav-react";
 import { ApiRequestError, completeUpload, createUpload, putBlob } from "../lib/api";
 import {
 	deriveKeys,
@@ -54,10 +41,6 @@ function errorMessage(e: unknown): string {
 }
 
 export function CreatePage() {
-	const fileId = useId();
-	const expiresId = useId();
-	const downloadsId = useId();
-	const passwordId = useId();
 	const [file, setFile] = useState<File | null>(null);
 	const [fileError, setFileError] = useState("");
 	const [expiresIn, setExpiresIn] = useState(EXPIRES_OPTIONS[1].value);
@@ -132,35 +115,23 @@ export function CreatePage() {
 	if (phase.kind === "done") {
 		return (
 			<>
-				<h1 className="mb-6 text-std-28B-150">URL を発行しました</h1>
-				<div className="grid gap-2">
-					<Label htmlFor="result-url">受け取る人に送る URL</Label>
-					<SupportText>
-						この URL を知っている人は誰でもダウンロードできます。受け取る人以外に見せないでください。
-					</SupportText>
-					<div className="flex flex-wrap gap-2">
-						<Input id="result-url" readOnly value={phase.url} className="w-full" />
-						<Button
-							size="md"
-							variant="outline"
-							type="button"
-							onClick={() => copy(phase.url)}
-							className="inline-flex items-center gap-2"
-						>
-							{/* コピーできたことを文言とアイコンの両方で示す */}
-							{copied ? (
-								<CheckIcon size={18} weight="regular" aria-hidden />
-							) : (
-								<CopyIcon size={18} weight="regular" aria-hidden />
-							)}
-							{copied ? "コピーしました" : "URL をコピー"}
-						</Button>
-					</div>
-					{copyFailed && (
-						<ErrorText>コピーできませんでした。URL の欄を選択してコピーしてください。</ErrorText>
-					)}
-				</div>
-				<p className="mt-8">
+				<Heading headingLevel={1} size={28}>URL を発行しました</Heading>
+				<FormControlLabel
+					label="受け取る人に送る URL"
+					support="この URL を知っている人は誰でもダウンロードできます。受け取る人以外に見せないでください。"
+					error={copyFailed ? "コピーできませんでした。URL の欄を選択してコピーしてください。" : ""}
+				>
+					<InputText readOnly value={phase.url} />
+					<Button variant="outline" onClick={() => copy(phase.url)}>
+						{copied ? (
+							<CheckIcon className="dads-button__icon" size={18} aria-hidden />
+						) : (
+							<CopyIcon className="dads-button__icon" size={18} aria-hidden />
+						)}
+						{copied ? "コピーしました" : "URL をコピー"}
+					</Button>
+				</FormControlLabel>
+				<p>
 					<Link href="/">別のファイルを送る</Link>
 				</p>
 			</>
@@ -169,59 +140,37 @@ export function CreatePage() {
 
 	return (
 		<>
-			<h1 className="mb-6 text-std-28B-150">ファイルを送る</h1>
+			<Heading headingLevel={1} size={28}>ファイルを送る</Heading>
 
 			{phase.kind === "failed" && (
-				<NotificationBanner
-					className="mb-6"
-					bannerStyle="standard"
-					type="error"
-					title="送信できませんでした"
-				>
-					<NotificationBannerBody>{phase.message}</NotificationBannerBody>
+				<NotificationBanner closeButton={false} variant="error" heading="送信できませんでした" role="alert">
+					{phase.message}
 				</NotificationBanner>
 			)}
 
-			<form onSubmit={submit} className="grid gap-8" noValidate>
-				<div className="grid gap-2">
-					<Label htmlFor={fileId}>
-						ファイル<RequirementBadge>※必須</RequirementBadge>
-					</Label>
-					<SupportText id={`${fileId}-support`}>
-						ブラウザ内で暗号化してから送ります。サーバーはファイル名も中身も読めません。
-					</SupportText>
-					<div className="flex flex-wrap items-center gap-4">
-						{/* ブラウザ標準の表示は英語になることがあるので、入力欄を隠してボタン風の label で開く */}
-						<input
-							id={fileId}
-							type="file"
-							aria-describedby={`${fileId}-support${fileError ? ` ${fileId}-error` : ""}`}
-							aria-invalid={fileError ? true : undefined}
-							disabled={busy}
-							onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-							className="peer sr-only"
+			<form onSubmit={submit} noValidate>
+				<FormControlLabel
+					label="ファイル"
+					requirement="required"
+					support="ブラウザ内で暗号化してから送ります。サーバーはファイル名も中身も読めません。"
+					error={fileError}
+				>
+					<div inert={busy}>
+						<FileUpload
+							dropAreaSize="none"
+							onFilesChange={([selected]) => {
+								setFile(selected ?? null);
+								setFileError("");
+							}}
 						/>
-						<label
-							htmlFor={fileId}
-							className={`${buttonBaseStyle} ${buttonSizeStyle.md} ${buttonVariantStyle.outline} cursor-pointer peer-focus-visible:outline peer-focus-visible:outline-4 peer-focus-visible:outline-black peer-focus-visible:outline-offset-[calc(2/16*1rem)] peer-focus-visible:ring-[calc(2/16*1rem)] peer-focus-visible:ring-yellow-300`}
-						>
-							ファイルを選択
-						</label>
-						<span className="break-all">
-							{file ? `${file.name} (${formatBytes(file.size)})` : "選択されていません"}
-						</span>
 					</div>
-					{fileError && <ErrorText id={`${fileId}-error`}>{fileError}</ErrorText>}
-				</div>
+				</FormControlLabel>
 
-				<div className="grid gap-2">
-					<Label htmlFor={expiresId}>保存期間</Label>
-					<SupportText id={`${expiresId}-support`}>
-						期間を過ぎると、ダウンロードされていなくても削除します。
-					</SupportText>
+				<FormControlLabel
+					label="保存期間"
+					support="期間を過ぎると、ダウンロードされていなくても削除します。"
+				>
 					<Select
-						id={expiresId}
-						aria-describedby={`${expiresId}-support`}
 						value={expiresIn}
 						disabled={busy}
 						onChange={(e) => setExpiresIn(Number(e.target.value))}
@@ -232,16 +181,10 @@ export function CreatePage() {
 							</option>
 						))}
 					</Select>
-				</div>
+				</FormControlLabel>
 
-				<div className="grid gap-2">
-					<Label htmlFor={downloadsId}>ダウンロードできる回数</Label>
-					<SupportText id={`${downloadsId}-support`}>
-						回数に達すると削除します。
-					</SupportText>
+				<FormControlLabel label="ダウンロードできる回数" support="回数に達すると削除します。">
 					<Select
-						id={downloadsId}
-						aria-describedby={`${downloadsId}-support`}
 						value={maxDownloads}
 						disabled={busy}
 						onChange={(e) => setMaxDownloads(Number(e.target.value))}
@@ -252,26 +195,21 @@ export function CreatePage() {
 							</option>
 						))}
 					</Select>
-				</div>
+				</FormControlLabel>
 
-				<div className="grid gap-2">
-					<Label htmlFor={passwordId}>
-						パスワード<RequirementBadge isOptional>※任意</RequirementBadge>
-					</Label>
-					<SupportText id={`${passwordId}-support`}>
-						設定すると、URL が漏れてもパスワードを知らない人は開けません。パスワードは URL とは別の手段で伝えてください。
-					</SupportText>
-					<Input
-						id={passwordId}
+				<FormControlLabel
+					label="パスワード"
+					requirement="optional"
+					support="設定すると、URL が漏れてもパスワードを知らない人は開けません。パスワードは URL とは別の手段で伝えてください。"
+				>
+					<InputText
 						type="password"
 						autoComplete="new-password"
-						aria-describedby={`${passwordId}-support`}
 						value={password}
 						disabled={busy}
 						onChange={(e) => setPassword(e.target.value)}
-						className="w-full"
 					/>
-				</div>
+				</FormControlLabel>
 
 				<Turnstile onToken={onToken} />
 
@@ -282,7 +220,7 @@ export function CreatePage() {
 					size="lg"
 					variant="solid-fill"
 					type="submit"
-					aria-disabled={busy || token === null}
+					disabled={busy || token === null}
 				>
 					暗号化して URL を発行
 				</Button>

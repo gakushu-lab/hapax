@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // OS の設定 (prefers-color-scheme) に合わせて配色が変わる
 const schemes = [
-	{ scheme: "light", background: "rgb(255, 255, 255)", text: "rgb(26, 26, 26)" },
-	{ scheme: "dark", background: "rgb(26, 26, 26)", text: "rgb(242, 242, 242)" },
+	{ scheme: "light", background: "rgb(255, 255, 255)", text: "rgb(53, 49, 65)" },
+	{ scheme: "dark", background: "rgb(23, 18, 43)", text: "rgb(241, 238, 255)" },
 ] as const;
 
 for (const { scheme, background, text } of schemes) {
@@ -24,7 +24,7 @@ test("ヘッダーのボタンで ライト → ダーク → OS に合わせる
 
 	// 初めは OS の設定 (ダーク) に従う
 	await expect(toggle).toHaveText("OS に合わせる");
-	await expect(body).toHaveCSS("background-color", "rgb(26, 26, 26)");
+	await expect(body).toHaveCSS("background-color", "rgb(23, 18, 43)");
 
 	await toggle.click();
 	await expect(toggle).toHaveText("ライト");
@@ -34,7 +34,7 @@ test("ヘッダーのボタンで ライト → ダーク → OS に合わせる
 	await expect(toggle).toHaveText("ダーク");
 	await page.reload();
 	await expect(toggle).toHaveText("ダーク");
-	await expect(body).toHaveCSS("background-color", "rgb(26, 26, 26)");
+	await expect(body).toHaveCSS("background-color", "rgb(23, 18, 43)");
 
 	// OS に合わせるに戻すと、OS の設定の変更にも追従する
 	await toggle.click();

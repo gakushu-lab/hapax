@@ -1,57 +1,71 @@
-@import "tailwindcss";
-@import "@digital-go-jp/tailwind-theme-plugin/v4";
-@import "@digital-go-jp/design-tokens/dist/tokens.css";
+@import "lav-react/fonts.css";
+@import "lav-react/lav.css";
 
-/* サンプル部品が使う画面幅の区切り。v4 用の CSS には含まれていない */
-@theme {
-	--breakpoint-desktop: 48em;
-	--breakpoint-desktop-admin: 62em;
+body {
+	margin: 0;
+	background: var(--lav-color-bg);
+	color: var(--lav-color-text);
+	font-family: var(--font-family-sans);
+	line-height: 1.7;
 }
 
-@layer base {
-	body {
-		@apply bg-white font-sans text-std-16N-170 text-solid-gray-900;
-	}
+.container {
+	max-width: 43rem;
+	margin-inline: auto;
+	padding-inline: 1rem;
 }
 
-/*
- * ダークのとき、Tailwind の色の変数を暗い配色に差し替える。
- * <html data-theme="dark"> は ThemeToggle と index.html の先頭のスクリプトが付ける (OS の設定に従うときも付く)。
- * サンプル部品のクラス (bg-white など) は変えずに、変数の値だけを入れ替える。
- * 値はデザイントークン (tokens.css) の変数を参照する。ここに無い色を新しく使うときは足す
- */
-:root[data-theme="dark"] {
-	--color-white: var(--color-neutral-solid-gray-900);
-	--color-black: var(--color-neutral-white);
-	--color-solid-gray-50: var(--color-neutral-solid-gray-800);
-	--color-solid-gray-100: var(--color-neutral-solid-gray-700);
-	--color-solid-gray-300: var(--color-neutral-solid-gray-600);
-	--color-solid-gray-420: var(--color-neutral-solid-gray-500);
-	--color-solid-gray-500: var(--color-neutral-solid-gray-420);
-	--color-solid-gray-536: var(--color-neutral-solid-gray-420);
-	--color-solid-gray-600: var(--color-neutral-solid-gray-300);
-	--color-solid-gray-800: var(--color-neutral-solid-gray-100);
-	--color-solid-gray-900: var(--color-neutral-solid-gray-50);
+.site-header {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background: var(--lav-color-bg);
+	border-bottom: 1px solid var(--lav-color-border);
+}
 
-	/* 主色とリンクは明暗を反転する (50 と 1200、100 と 1100 …) */
-	--color-key-50: var(--color-primitive-blue-1200);
-	--color-key-100: var(--color-primitive-blue-1100);
-	--color-key-200: var(--color-primitive-blue-1000);
-	--color-key-300: var(--color-primitive-blue-900);
-	--color-key-900: var(--color-primitive-blue-300);
-	--color-key-1000: var(--color-primitive-blue-200);
-	--color-key-1200: var(--color-primitive-blue-50);
-	--color-blue-900: var(--color-primitive-blue-300);
-	--color-blue-1000: var(--color-primitive-blue-200);
-	--color-magenta-900: var(--color-primitive-magenta-300);
+.site-header .container {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: 0.75rem;
+}
 
-	/* フォーカスの黄色は暗くし、上に載るリンクの文字との差を保つ */
-	--color-yellow-300: var(--color-primitive-yellow-1200);
+.site-header a {
+	color: inherit;
+	font-size: 1.25rem;
+	font-weight: bold;
+	text-decoration: none;
+}
 
-	--color-red-800: var(--color-primitive-red-400);
-	--color-red-1000: var(--color-primitive-red-200);
-	--color-orange-800: var(--color-primitive-orange-400);
-	--color-error-1: var(--color-primitive-red-400);
-	--color-success-2: var(--color-primitive-green-300);
-	--color-warning-yellow-2: var(--color-primitive-yellow-300);
+main {
+	padding-block: 2rem;
+}
+
+main > * + * {
+	margin-block-start: 1.5rem;
+}
+
+form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2rem;
+}
+
+.dads-input-text__input {
+	width: 100%;
+}
+
+dl {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.5rem 1.5rem;
+}
+
+dt {
+	font-weight: bold;
+}
+
+dd {
+	margin: 0;
+	overflow-wrap: anywhere;
 }

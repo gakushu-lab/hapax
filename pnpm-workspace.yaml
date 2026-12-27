@@ -4,3 +4,7 @@ packages:
 
 allowBuilds:
   esbuild: true
+
+# Git 依存を孫依存にせず、web が同じコミットを直接指定する。
+overrides:
+  lav-react>lav-css: "-"

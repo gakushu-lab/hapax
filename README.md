@@ -19,7 +19,7 @@ API の仕様: https://gakushu-lab.github.io/hapax/
 
 | 層 | 採用 |
 |---|---|
-| 画面 | React、デジタル庁デザインシステム |
+| 画面 | React、lav-react、lav-css |
 | API | Hono、Lambda Web Function |
 | データ | DynamoDB、S3 |
 | 削除 | EventBridge Scheduler、Lambda |
